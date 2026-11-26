@@ -96,3 +96,295 @@ test("聊天 API 只将有效的完整对话传给智能体，并返回其回复
   assert.equal(invalid.status, 400);
   assert.deepEqual(conversations, [messages]);
 });
+
+test("任务 API 支持截止日期、优先级和工作量", async (t) => {
+  const { request } = await startTestApp(t);
+
+  const input = {
+    title: "交实验报告",
+    dueDate: "2030-06-15",
+    priority: "high",
+    workload: "large",
+  };
+
+  const created = await request(
+    "POST",
+    "/api/tasks",
+    input,
+  );
+
+  assert.equal(created.status, 201);
+
+  const task = created.body;
+
+  assert.equal(task.title, input.title);
+  assert.equal(task.dueDate, input.dueDate);
+  assert.equal(task.priority, "high");
+  assert.equal(task.workload, "large");
+  assert.equal(task.done, false);
+
+  const updated = await request(
+    "PATCH",
+    `/api/tasks/${task.id}`,
+    {
+      priority: "medium",
+      workload: "small",
+      done: true,
+    },
+  );
+
+  assert.equal(updated.status, 200);
+  assert.equal(updated.body.priority, "medium");
+  assert.equal(updated.body.workload, "small");
+  assert.equal(updated.body.done, true);
+
+  // The original deadline must remain unchanged.
+  assert.equal(updated.body.dueDate, input.dueDate);
+
+  const listed = await request("GET", "/api/tasks");
+
+  assert.equal(listed.status, 200);
+  assert.deepEqual(listed.body, [updated.body]);
+});
+
+test("任务 API 拒绝无效的日期、优先级和工作量", async (t) => {
+  const { request } = await startTestApp(t);
+
+  const invalidInputs = [
+    {
+      title: "测试任务",
+      dueDate: "not-a-date",
+    },
+    {
+      title: "测试任务",
+      dueDate: "2030-02-30",
+    },
+    {
+      title: "测试任务",
+      priority: "urgent",
+    },
+    {
+      title: "测试任务",
+      workload: "extreme",
+    },
+  ];
+
+  for (const input of invalidInputs) {
+    const response = await request(
+      "POST",
+      "/api/tasks",
+      input,
+    );
+
+    assert.equal(response.status, 400);
+  }
+
+  // No invalid tasks should have been saved.
+  const listed = await request("GET", "/api/tasks");
+
+  assert.deepEqual(listed.body, []);
+});
+
+test("任务 API 支持创建、完成、添加和删除子任务", async (t) => {
+  const { request } = await startTestApp(t);
+
+  const subtasks = [
+    { title: "制作PPT", done: false },
+    { title: "复习研究内容", done: false },
+    { title: "模拟答辩", done: false },
+  ];
+
+  const created = await request(
+    "POST",
+    "/api/tasks",
+    {
+      title: "准备答辩",
+      priority: "high",
+      subtasks,
+    },
+  );
+
+  assert.equal(created.status, 201);
+  assert.deepEqual(created.body.subtasks, subtasks);
+
+  const path = `/api/tasks/${created.body.id}`;
+
+  // Complete the first subtask.
+  const completedSubtasks = subtasks.map(
+    (item, index) => ({
+      ...item,
+      done: index === 0,
+    }),
+  );
+
+  const completed = await request(
+    "PATCH",
+    path,
+    { subtasks: completedSubtasks },
+  );
+
+  assert.equal(completed.status, 200);
+  assert.equal(completed.body.subtasks[0].done, true);
+  assert.equal(completed.body.done, false);
+
+  // Add another subtask.
+  const expanded = [
+    ...completedSubtasks,
+    { title: "检查资料", done: false },
+  ];
+
+  const added = await request(
+    "PATCH",
+    path,
+    { subtasks: expanded },
+  );
+
+  assert.equal(added.status, 200);
+  assert.equal(added.body.subtasks.length, 4);
+
+  // Delete the additional subtask.
+  const removed = await request(
+    "PATCH",
+    path,
+    { subtasks: completedSubtasks },
+  );
+
+  assert.equal(removed.status, 200);
+  assert.equal(removed.body.subtasks.length, 3);
+
+  // Complete the remaining subtasks.
+  const allCompleted = completedSubtasks.map(
+    (item) => ({ ...item, done: true }),
+  );
+
+  const finished = await request(
+    "PATCH",
+    path,
+    {
+      subtasks: allCompleted,
+      done: true,
+    },
+  );
+
+  assert.equal(finished.status, 200);
+  assert.equal(finished.body.done, true);
+  assert.equal(finished.body.priority, "high");
+
+  assert.deepEqual(
+    finished.body.subtasks,
+    allCompleted,
+  );
+
+  // Removing a parent removes its nested subtasks.
+  const deleted = await request("DELETE", path);
+
+  assert.equal(deleted.status, 204);
+
+  const listed = await request("GET", "/api/tasks");
+
+  assert.deepEqual(listed.body, []);
+});
+
+test("任务 API 拒绝重复、无效和过多的子任务", async (t) => {
+  const { request } = await startTestApp(t);
+
+  const invalidSubtasks = [
+    [
+      { title: "制作PPT", done: false },
+      { title: "制作PPT", done: false },
+    ],
+
+    [
+      { title: " ", done: false },
+    ],
+
+    [
+      { title: "检查资料", done: "yes" },
+    ],
+
+    Array.from({ length: 21 }, (_, index) => ({
+      title: `子任务${index + 1}`,
+      done: false,
+    })),
+  ];
+
+  for (const subtasks of invalidSubtasks) {
+    const response = await request(
+      "POST",
+      "/api/tasks",
+      {
+        title: "准备答辩",
+        subtasks,
+      },
+    );
+
+    assert.equal(response.status, 400);
+  }
+
+  const listed = await request("GET", "/api/tasks");
+
+  assert.deepEqual(listed.body, []);
+});
+
+test("重新读取任务清单时保留扩展字段和旧任务", async (t) => {
+  const { request, filename } =
+    await startTestApp(t);
+
+  // Create a task using the original data structure.
+  const basic = await request(
+    "POST",
+    "/api/tasks",
+    { title: "买牛奶" },
+  );
+
+  assert.equal(basic.status, 201);
+
+  // Create a task using the extended structure.
+  const advanced = await request(
+    "POST",
+    "/api/tasks",
+    {
+      title: "准备答辩",
+      dueDate: "2030-06-15",
+      priority: "high",
+      workload: "large",
+      subtasks: [
+        { title: "制作PPT", done: true },
+        { title: "模拟答辩", done: false },
+      ],
+    },
+  );
+
+  assert.equal(advanced.status, 201);
+
+  // Reopen the same JSON storage independently.
+  const reopenedStore =
+    createJsonTaskStore(filename);
+
+  const saved = reopenedStore.list();
+
+  assert.equal(saved.length, 2);
+
+  assert.deepEqual(saved, [
+    basic.body,
+    advanced.body,
+  ]);
+
+  // Update the old task without losing the new task.
+  reopenedStore.update(
+    basic.body.id,
+    { done: true },
+  );
+
+  const finalStore =
+    createJsonTaskStore(filename);
+
+  const finalTasks = finalStore.list();
+
+  assert.equal(finalTasks[0]?.done, true);
+
+  assert.deepEqual(
+    finalTasks[1],
+    advanced.body,
+  );
+});
