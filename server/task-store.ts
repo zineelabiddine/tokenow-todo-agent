@@ -6,11 +6,17 @@ import { z } from "zod";
 const storedTask = z.looseObject({ id: z.string(), title: z.string(), done: z.boolean() });
 const taskList = z.array(storedTask);
 type Task = z.infer<typeof storedTask>;
-type TaskChanges = Partial<Pick<Task, "title" | "done">>;
+export type TaskDetails = {
+  dueDate?: string;
+  priority?: "low" | "medium" | "high";
+  workload?: "small" | "medium" | "large";
+};
 
+type TaskChanges = Partial<Pick<Task, "title" | "done">>
+  & TaskDetails;
 export interface TaskStore {
   list(): Task[];
-  create(title: string): Task;
+create(title: string, details?: TaskDetails): Task;
   update(id: string, changes: TaskChanges): Task | undefined;
   remove(id: string): boolean;
 }
@@ -32,11 +38,17 @@ export function createJsonTaskStore(filename: string): TaskStore {
   return {
     list,
 
-    create(title) {
-      const task = { id: randomUUID(), title, done: false };
-      save([...list(), task]);
-      return task;
-    },
+    create(title, details = {}) {
+  const task = {
+    id: randomUUID(),
+    title,
+    done: false,
+    ...details,
+  };
+
+  save([...list(), task]);
+  return task;
+},
 
     update(id, changes) {
       const tasks = list();

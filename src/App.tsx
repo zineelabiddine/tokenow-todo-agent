@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import type { ChatMessage } from "../shared/chat.ts";
 import { requestReply } from "./chat-client.ts";
 import { ChatHistory } from "./ChatHistory.tsx";
+import { TaskDashboard } from "./TaskDashboard.tsx";
 
 function isSendShortcut(event: KeyboardEvent<HTMLTextAreaElement>) {
   // 中文输入法会用 Enter 确认选词，部分浏览器此时只报告键码 229。
@@ -15,10 +16,11 @@ export default function App() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
+  const [dashboardBusy, setDashboardBusy] = useState(false);
 
   async function send(text: string) {
     const content = text.trim();
-    if (!content || pending) return;
+if (!content || pending || dashboardBusy) return;
     const outgoing: ChatMessage[] = [...messages, { role: "user", content }];
     setMessages(outgoing);
     setDraft("");
@@ -44,7 +46,8 @@ export default function App() {
         <strong>TokeNow</strong>
         <span>小明智能体</span>
       </header>
-      <main>
+      <div className="workspace">
+  <main className="chat-panel">
         <ChatHistory messages={messages} pending={pending} onSelectPrompt={send} />
         <div className="compose">
           {error && (
@@ -64,7 +67,7 @@ export default function App() {
               placeholder="输入消息…"
               rows={2}
               value={draft}
-              readOnly={pending}
+              readOnly={pending || dashboardBusy}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (isSendShortcut(event)) {
@@ -73,13 +76,20 @@ export default function App() {
                 }
               }}
             />
-            <button className="send" disabled={pending || !draft.trim()} aria-label="发送消息">
+            <button className="send" disabled={pending || dashboardBusy || !draft.trim()} aria-label="发送消息">
               ↑
             </button>
           </form>
           <small>Enter 发送 · Shift + Enter 换行</small>
         </div>
-      </main>
+        </main>
+
+  <TaskDashboard
+    pending={pending}
+    busy={dashboardBusy}
+    onBusyChange={setDashboardBusy}
+  />
+</div>
     </div>
   );
 }

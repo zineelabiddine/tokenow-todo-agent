@@ -197,3 +197,422 @@ textarea {
   color: #95271e;
   margin: 0 0 8px;
 }
+
+/* ==========================================
+   Workspace and dashboard
+   ========================================== */
+
+.workspace {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.2fr) minmax(340px, 0.8fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chat-panel {
+  min-width: 0;
+  min-height: 0;
+  background: #f5f7fb;
+}
+
+.task-dashboard {
+  min-width: 0;
+  min-height: 0;
+  background: #ffffff;
+  border-left: 1px solid #e2e8f0;
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dashboard-heading h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  letter-spacing: -0.5px;
+  color: #17233c;
+}
+
+.dashboard-heading p {
+  font-size: 13px;
+  color: #718096;
+}
+
+.refresh-button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #1643e7;
+  font-size: 23px;
+}
+
+.refresh-button:hover {
+  background: #edf2ff;
+}
+
+.refresh-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Statistics */
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  padding: 16px;
+  border: 1px solid #e5eaf2;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.stat-card span {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 9px;
+}
+
+.stat-card strong {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.stat-total strong {
+  color: #1643e7;
+}
+
+.stat-pending strong {
+  color: #b45309;
+}
+
+.stat-completed strong {
+  color: #15803d;
+}
+
+.stat-overdue strong {
+  color: #b91c1c;
+}
+
+/* Progress indicators */
+
+.completion-card {
+  border: 1px solid #e5eaf2;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.progress-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #475569;
+  gap: 8px;
+}
+
+.progress-heading strong {
+  color: #15803d;
+}
+
+.progress-track {
+  height: 8px;
+  border-radius: 20px;
+  background: #e8edf3;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.progress-fill {
+  background: #16a34a;
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.completion-card small {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Search and filters */
+
+.task-search {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dce3ee;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #17233c;
+  font: inherit;
+  font-size: 14px;
+}
+
+.task-search:focus {
+  outline: 2px solid #1643e7;
+  outline-offset: 1px;
+}
+
+.task-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.task-filters button {
+  border: 1px solid #e5eaf2;
+  background: #ffffff;
+  color: #64748b;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.task-filters button:hover {
+  border-color: #1643e7;
+}
+
+.task-filters button.active {
+  background: #1643e7;
+  border-color: #1643e7;
+  color: #ffffff;
+}
+
+/* Individual task cards */
+
+.dashboard-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.dashboard-task {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 15px;
+  background: #ffffff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.dashboard-task:hover {
+  border-color: #a5b4fc;
+  box-shadow: 0 3px 12px #1e3a8a0a;
+}
+
+.dashboard-task.task-overdue {
+  border-left: 4px solid #dc2626;
+}
+
+.dashboard-task.task-completed {
+  background: #f8fafc;
+}
+
+.task-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.task-title-row label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.task-title-row input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: #16a34a;
+  cursor: pointer;
+}
+
+.task-title {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.task-completed .task-title {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+.status-label {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: #15803d;
+  background: #dcfce7;
+  border-radius: 6px;
+  padding: 4px 7px;
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0 27px;
+}
+
+.priority-label,
+.workload-label,
+.deadline-label {
+  display: inline-block;
+  font-size: 11px;
+  border-radius: 6px;
+  padding: 4px 7px;
+}
+
+.priority-high {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.priority-medium {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.priority-low {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.workload-label,
+.deadline-label {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.deadline-overdue {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+/* Subtasks */
+
+.subtask-section {
+  margin: 14px 0 0 27px;
+  padding-top: 12px;
+  border-top: 1px solid #e5eaf2;
+}
+
+.subtask-section .progress-track {
+  height: 5px;
+}
+
+.subtask-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.subtask-item span {
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.subtask-completed {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+.subtask-completed span {
+  color: #16a34a;
+}
+
+/* Loading and empty states */
+
+.dashboard-empty {
+  text-align: center;
+  padding: 35px 15px;
+  color: #64748b;
+}
+
+.dashboard-empty p {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.dashboard-loading {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.dashboard-error {
+  color: #b91c1c;
+  background: #fef2f2;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+/* Responsive layout */
+
+@media (min-width: 1500px) {
+  .dashboard-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1000px) {
+  .task-dashboard {
+    padding: 16px;
+  }
+
+  .workspace {
+    grid-template-columns:
+      minmax(0, 1fr) minmax(310px, 0.8fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .chat-panel {
+    flex: none;
+    height: 65dvh;
+    min-height: 380px;
+  }
+
+  .task-dashboard {
+    flex-shrink: 0;
+    overflow: visible;
+    border-left: none;
+    border-top: 1px solid #e2e8f0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill,
+  .dashboard-task {
+    transition: none;
+  }
+}
