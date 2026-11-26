@@ -64,16 +64,14 @@ export function taskRouter(tasks: TaskStore) {
   router.post("/", (req, res) => {
     const input = createTaskSchema.safeParse(req.body);
     if (!input.success) {
-  console.error(
-    "[Validation Error]",
-    JSON.stringify(input.error.issues, null, 2)
-  );
-
-  console.error("[Received Body]", req.body);
+  return res.status(400).json({
+    error: "任务参数无效。",
+    details: input.error.issues.map((issue) => ({
+      field: issue.path.join("."),
+      message: issue.message,
+    })),
+  });
 }
-    if (!input.success) {
-      return res.status(400).json({ error: "请提供 1 至 200 个字符的任务标题。" });
-    }
 const { title, ...details } = input.data;
 
 res.status(201).json(

@@ -1,14 +1,14 @@
 openapi: 3.1.0
 info:
   title: 小明智能体任务 API
-  version: 1.0.0
+  version: 1.1.0
 servers:
   - url: http://127.0.0.1:3000
 paths:
   /api/tasks:
     get:
       operationId: listTasks
-      summary: 按创建顺序列出全部任务，包括已完成任务
+      summary: 修改任务标题、完成状态、截止日期、优先级、工作量或子任务
       responses:
         "200":
           description: 任务列表；空列表为 []
@@ -30,6 +30,10 @@ paths:
               required: [title]
               properties:
                 title: { $ref: "#/components/schemas/Title" }
+                dueDate: { $ref: "#/components/schemas/DueDate" }
+                priority: { $ref: "#/components/schemas/Priority" }
+                workload: { $ref: "#/components/schemas/Workload" }
+                subtasks: { $ref: "#/components/schemas/Subtasks" } 
       responses:
         "201":
           description: 新建的任务
@@ -91,6 +95,49 @@ components:
       required: [error]
       properties:
         error: { type: string }
+        details:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    
+    DueDate:
+      type: string
+      format: date
+      description: 任务截止日期，格式为 YYYY-MM-DD
+
+    Priority:
+      type: string
+      enum: [low, medium, high]
+      description: 任务优先级
+
+    Workload:
+      type: string
+      enum: [small, medium, large]
+      description: 任务工作量
+
+    Subtask:
+      type: object
+      additionalProperties: false
+      required: [title, done]
+      properties:
+        title:
+          $ref: "#/components/schemas/Title"
+        done:
+          type: boolean
+
+    Subtasks:
+      type: array
+      maxItems: 20
+      description: 同一父任务内的子任务名称不能重复
+      items:
+        $ref: "#/components/schemas/Subtask"
+
   responses:
     BadRequest:
       description: 请求字段无效

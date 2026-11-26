@@ -6,10 +6,16 @@ import { z } from "zod";
 const storedTask = z.looseObject({ id: z.string(), title: z.string(), done: z.boolean() });
 const taskList = z.array(storedTask);
 type Task = z.infer<typeof storedTask>;
+export type Subtask = {
+  title: string;
+  done: boolean;
+};
+
 export type TaskDetails = {
   dueDate?: string;
   priority?: "low" | "medium" | "high";
   workload?: "small" | "medium" | "large";
+  subtasks?: Subtask[];
 };
 
 type TaskChanges = Partial<Pick<Task, "title" | "done">>
